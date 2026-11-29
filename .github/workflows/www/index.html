@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoCraft 2.0</title>
+  <style>
+    :root {
+      --bg: #0c0a14;
+      --surface: #141122;
+      --surface-2: #1e1933;
+      --border: #2e264d;
+      --text: #f5f3ff;
+      --muted: #9e96bd;
+      --accent-2: #a855f7;
+      --grad: linear-gradient(135deg, #7c3aed, #a855f7);
+    }
+    body.theme-cats {
+      --bg: #1b0f1d;
+      --surface: #27152a;
+      --surface-2: #391e3e;
+      --border: #5c3163;
+      --text: #fff5fb;
+      --muted: #e3b3d6;
+      --accent-2: #f472b6;
+      --grad: linear-gradient(135deg, #ec4899, #c084fc);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { display: flex; flex-direction: column; height: 100dvh; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 16px;
+    }
+    .title-row { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; }
+    .ver-badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--accent-2); border: 1px solid var(--border);
+    }
+    .local-status { font-size: 11px; color: #34d399; font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--grad); color: #fff; border: none; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .content { flex: 1; overflow-y: auto; padding: 12px 14px 84px; display: flex; flex-direction: column; gap: 12px; }
+    .view { display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+    select, .input {
+      width: 100%; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .folder-row {
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .folder-row.selected { border-color: var(--accent-2); background: rgba(168, 85, 247, 0.2); }
+    .tree-item {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid transparent;
+      background: rgba(30, 25, 51, 0.72); display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; font-size: 13px;
+    }
+    .tree-item.active { border-color: var(--accent-2); background: rgba(124, 58, 237, 0.25); font-weight: 700; }
+    .editor-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    textarea.code-area {
+      width: 100%; min-height: 320px; flex: 1; padding: 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: #090711; color: #f5f3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; resize: vertical;
+    }
+    .phone-frame {
+      margin: 0 auto; width: 100%; max-width: 390px; border-radius: 28px;
+      border: 6px solid #26213b; background: #090711; overflow: hidden;
+    }
+    iframe.preview-box { width: 100%; height: 450px; border: 0; display: block; background: #12101f; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 30;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent-2); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4, 3, 10, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 70;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--accent-2); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: none; z-index: 95; max-width: 92vw; text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body class="theme-minimal">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="logo-box">DC</div>
+        <div>
+          <div class="title-row">
+            <span>DuoCraft</span>
+            <span class="ver-badge">2.0</span>
+          </div>
+          <div class="local-status">● Локально</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="toggleThemeBtn" class="icon-btn" title="Сменить тему" type="button">🎨</button>
+        <button id="openReviewModalBtn" class="icon-btn" title="Отзывы" type="button">★</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="view-files" class="view active">
+        <div class="card">
+          <div class="row-between">
+            <span class="sec-label">МОИ ПРОЕКТЫ</span>
+            <button id="newProjectBtn" class="btn btn-primary" style="padding:5px 10px;" type="button">+ Новый</button>
+          </div>
+          <div class="row-between">
+            <select id="projectSelect"></select>
+            <button id="renameProjectBtn" class="icon-btn" title="Переименовать" type="button">✎</button>
+            <button id="deleteProjectBtn" class="icon-btn" title="Удалить проект" type="button">🗑</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <span class="sec-label">ФАЙЛЫ</span>
+            <span id="targetDirLabel" style="font-size:12px;color:var(--muted);">цель: /</span>
+          </div>
+          <div class="grid-3">
+            <button id="openFolderModalBtn" class="btn" type="button">📁 Папка</button>
+            <button id="openFileModalBtn" class="btn" type="button">📄 Файл</button>
+            <button id="uploadBtn" class="btn" type="button">📎 Загрузить</button>
+          </div>
+          <input id="uploadInput" type="file" multiple accept=".zip,application/zip,.html,.htm,.css,.js,.json,.txt,.svg,.png,.jpg,.jpeg,.webp,.mp3,.wav" style="display:none;" />
+          <input id="fileSearchInput" class="input" type="text" placeholder="Поиск файла..." />
+
+          <div class="card" style="padding:10px;background:rgba(10,8,18,0.55);">
+            <div class="row-between">
+              <span style="font-weight:700;font-size:13px;">🏠 Структура проекта</span>
+              <div class="row-between" style="gap:4px;">
+                <button id="expandAllBtn" class="btn" style="padding:3px 7px;font-size:11px;" type="button">▾ Все</button>
+                <button id="collapseAllBtn" class="btn" style="padding:3px 7px;font-size:11px;" type="button">▸ Скрыть</button>
+              </div>
+            </div>
+            <div id="fileTreeList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="row-between" style="font-size:12px;color:var(--muted);">
+            <span id="fileCountLabel">3 файл(ов)</span>
+            <span id="reviewCounterFiles">Отзывов: 0</span>
+          </div>
+        </div>
+
+        <button id="exportHtmlBtn" class="btn btn-primary" style="padding:12px;font-size:14px;" type="button">⬇ Быстро в Скачанное (.html)</button>
+      </section>
+
+      <section id="view-code" class="view">
+        <div class="editor-toolbar">
+          <strong id="editorFileTitle" style="font-size:13px;">index.html</strong>
+          <div class="row-between" style="gap:6px;">
+            <button id="clearCodeBtn" class="btn" style="padding:5px 9px;border-color:#ef4444;color:#fca5a5;" type="button">🧹 Стереть код</button>
+            <button id="runCodeBtn" class="btn btn-primary" style="padding:5px 10px;" type="button">▶ Превью</button>
+          </div>
+        </div>
+        <textarea id="codeEditor" class="code-area" spellcheck="false"></textarea>
+        <div class="row-between" style="font-size:12px;color:var(--muted);">
+          <span id="cursorPosLabel">Стр 1, Кол 1</span>
+          <span id="statsLabel">0 стр • 0 Б</span>
+        </div>
+      </section>
+
+      <section id="view-preview" class="view">
+        <div class="card">
+          <div class="row-between">
+            <strong style="font-size:14px;">Живое превью</strong>
+            <div class="row-between" style="gap:6px;">
+              <button id="refreshPreviewBtn" class="btn" style="padding:5px 10px;" type="button">↻ Обновить</button>
+              <button id="fullscreenPreviewBtn" class="btn" style="padding:5px 10px;" type="button">⛶ Экран</button>
+            </div>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <iframe id="previewFrame" class="preview-box" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="files" type="button"><span>📁</span><span>Файлы</span></button>
+      <button class="nav-btn" data-nav="code" type="button"><span>✏</span><span>Код</span></button>
+      <button class="nav-btn" data-nav="preview" type="button"><span>📱</span><span>Превью</span></button>
+    </nav>
+  </div>
+
+  <div id="folderModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Новая папка</div>
+        <button class="icon-btn close-modal" data-close="folderModal" type="button">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">Например: css, js, img, audio, video, fonts</div>
+      <input id="folderNameInput" class="input" type="text" placeholder="audio" />
+      <div class="chips" id="folderChips"></div>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button class="btn close-modal" data-close="folderModal" type="button">Отмена</button>
+        <button id="createFolderConfirmBtn" class="btn btn-primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fileModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Новый файл</div>
+        <button class="icon-btn close-modal" data-close="fileModal" type="button">✕</button>
+      </div>
+      <div id="fileModalSub" style="font-size:12px;color:var(--muted);">В выбранную папку</div>
+      <input id="fileNameInput" class="input" type="text" placeholder="style.css" />
+      <div class="chips" id="fileChips"></div>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button class="btn close-modal" data-close="fileModal" type="button">Отмена</button>
+        <button id="createFileConfirmBtn" class="btn btn-primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Реакции и отзывы</div>
+        <button class="icon-btn close-modal" data-close="reviewModal" type="button">✕</button>
+      </div>
+      <div class="grid-3" style="grid-template-columns:repeat(5, 1fr);" id="reactionsGrid"></div>
+      <div class="row-between">
+        <span style="font-size:13px;font-weight:700;">Оценка:</span>
+        <div id="starsBar" style="display:flex;gap:4px;font-size:20px;cursor:pointer;"></div>
+      </div>
+      <div class="row-between">
+        <input id="reviewCommentInput" class="input" type="text" placeholder="Комментарий..." />
+        <button id="sendReviewBtn" class="btn btn-primary" type="button">Ок</button>
+      </div>
+      <div id="reviewsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "duocraft_ref_fast_v1";
+      const REACTIONS = ["❤️", "🔥", "🐾", "😍", "✨"];
+
+      function makeBeatPadProject() {
+        return {
+          activeFile: "index.html",
+          targetFolder: "",
+          openFolders: ["css", "js"],
+          files: {
+            "index.html": `<!DOCTYPE html>\n<html lang="ru">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>Неон Бит-Пад</title>\n  <link rel="stylesheet" href="css/style.css" />\n</head>\n<body>\n  <div class="panel">\n    <div class="badge">⚡ Неон Бит-Пад</div>\n    <h1>Neon Beat Pad</h1>\n    <p class="sub" id="status">Нажимай на пэды!</p>\n    <div class="grid" id="padGrid"></div>\n    <div class="bar">\n      <span>Нажатий: <b id="hits">0</b></span>\n      <button id="comboBtn">Авто-ритм ▶</button>\n    </div>\n  </div>\n  <script src="js/app.js"></` + `script>\n</body>\n</html>`,
+            "css/style.css": `* { box-sizing: border-box; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c0918; color: #f5f3ff; font-family: system-ui, sans-serif; padding: 16px; }\n.panel { width: 100%; max-width: 340px; background: #17122b; border: 1px solid #322659; border-radius: 24px; padding: 20px; text-align: center; }\n.badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #261d47; color: #c084fc; font-size: 12px; font-weight: 700; margin-bottom: 10px; }\nh1 { margin: 0 0 6px; font-size: 24px; }\n.sub { margin: 0 0 16px; color: #a39ac4; font-size: 13px; }\n.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }\n.pad { height: 74px; border-radius: 16px; border: 1px solid #382b63; background: #110d21; font-weight: 800; font-size: 15px; cursor: pointer; display: grid; place-items: center; }\n.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n#comboBtn { border: 0; border-radius: 12px; padding: 10px 14px; background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; font-weight: 700; cursor: pointer; }`,
+            "js/app.js": `const notes = [\n  { label: "DO", freq: 261.63, color: "#ec4899" },\n  { label: "RE", freq: 293.66, color: "#fb923c" },\n  { label: "MI", freq: 329.63, color: "#facc15" },\n  { label: "FA", freq: 349.23, color: "#4ade80" },\n  { label: "SOL", freq: 392.00, color: "#38bdf8" },\n  { label: "LA", freq: 440.00, color: "#818cf8" },\n  { label: "SI", freq: 493.88, color: "#e879f9" },\n  { label: "HI", freq: 523.25, color: "#f43f5e" },\n  { label: "⚡", freq: 659.25, color: "#f59e0b" }\n];\nlet hits = 0, timer = null, actx = null;\nconst padGrid = document.getElementById("padGrid");\nconst hitsEl = document.getElementById("hits");\nconst statusEl = document.getElementById("status");\nconst comboBtn = document.getElementById("comboBtn");\nfunction playTone(freq) {\n  try {\n    actx = actx || new (window.AudioContext || window.webkitAudioContext)();\n    const osc = actx.createOscillator();\n    const gain = actx.createGain();\n    osc.type = "triangle";\n    osc.frequency.value = freq;\n    gain.gain.setValueAtTime(0.14, actx.currentTime);\n    gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.22);\n    osc.connect(gain); gain.connect(actx.destination);\n    osc.start(); osc.stop(actx.currentTime + 0.23);\n  } catch (e) {}\n}\nnotes.forEach((n) => {\n  const btn = document.createElement("button");\n  btn.className = "pad";\n  btn.textContent = n.label;\n  btn.style.color = n.color;\n  btn.onclick = () => {\n    hits++; hitsEl.textContent = hits;\n    statusEl.textContent = "Пэд " + n.label + " звучит!";\n    playTone(n.freq);\n  };\n  padGrid.appendChild(btn);\n});\ncomboBtn.onclick = () => {\n  if (timer) { clearInterval(timer); timer = null; comboBtn.textContent = "Авто-ритм ▶"; return; }\n  let i = 0; comboBtn.textContent = "Стоп ■";\n  timer = setInterval(() => { const pads = padGrid.querySelectorAll(".pad"); if (pads[i % pads.length]) pads[i % pads.length].click(); i++; }, 260);\n};`
+          }
+        };
+      }
+
+      function makeKittyProject() {
+        return {
+          activeFile: "index.html",
+          targetFolder: "",
+          openFolders: [],
+          files: {
+            "index.html": `<!DOCTYPE html>\n<html lang="ru">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>Котик Мурчик</title>\n  <style>\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8e5ef; font-family: system-ui, sans-serif; padding: 16px; }\n    .card { width: 100%; max-width: 320px; background: #fff; border-radius: 26px; padding: 24px 20px; text-align: center; }\n    .tag { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #fce7f3; color: #db2777; font-weight: 700; font-size: 12px; margin-bottom: 14px; }\n    .cat-box { width: 148px; height: 148px; margin: 0 auto 14px; border-radius: 28px; background: #f3e8ff; display: grid; place-items: center; cursor: pointer; }\n    h2 { margin: 0 0 6px; color: #241428; font-size: 22px; }\n    p { margin: 0 0 18px; color: #7c6882; font-size: 14px; }\n    .pet-btn { width: 100%; border: 0; border-radius: 16px; padding: 13px; background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }\n    .count { margin-top: 14px; font-weight: 700; color: #4a3752; font-size: 14px; }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <div class="tag">🐾 Котик Мурчик</div>\n    <div class="cat-box" id="catBox">🐱</div>\n    <h2>Котик Мурчик</h2>\n    <p id="msg">Нажми на меня, чтобы я помурчал 💕</p>\n    <button class="pet-btn" id="petBtn">Погладить за ушком 🐾</b
